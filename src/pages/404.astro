@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, TOOLS } from '../data/site.js';
+---
+<Base title={`Page not found | ${SITE.name}`} description="This page does not exist.">
+  <div class="narrow"><header class="page-head"><h1>That page does not exist</h1><p class="lede">Try one of the tools: {TOOLS.map((t, i) => <>{i > 0 && (i === TOOLS.length - 1 ? ' or the ' : ', the ')}{i === 0 && 'the '}<a href={`/${t.slug}/`}>{t.name.toLowerCase()}</a></>)}. Or see <a href="/">all colour tools</a>.</p></header></div>
+</Base>

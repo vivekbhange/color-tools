@@ -1,0 +1,214 @@
+---
+// The working part of each tool page. Behaviour lives in src/scripts/<ui>.js, chosen by data-ui.
+// Every colour is also written out as text, so nothing depends on seeing the colour itself.
+interface Props { tool: { slug: string; ui: string } }
+const { tool } = Astro.props;
+const ui = tool.ui;
+const EXPORT_KINDS: [string, string][] = [['css', 'CSS variables'], ['tailwind4', 'Tailwind v4 (@theme)'], ['tailwind3', 'Tailwind v3 (config)'], ['json', 'JSON']];
+---
+<section class="tool" data-tool data-ui={ui} aria-label={`${tool.slug.replace(/-/g, ' ')} tool`}>
+
+  {ui === 'converter' && (
+    <div class="conv">
+      <div class="conv-in">
+        <div class="field">
+          <label for="cv-in">Colour in any CSS format</label>
+          <div class="color-in">
+            <input id="cv-in" type="text" class="mono" value="#ff6b35" spellcheck="false" autocomplete="off" aria-describedby="cv-msg" />
+            <input id="cv-pick" type="color" value="#ff6b35" aria-label="Colour picker" />
+          </div>
+        </div>
+        <div class="preview checker" aria-hidden="true">
+          <span class="pv" data-as-typed></span>
+          <span class="pv" data-mapped hidden></span>
+        </div>
+        <p class="preview-cap" data-cap hidden><span>Left: as typed (wide-gamut screens only)</span><span>Right: nearest sRGB</span></p>
+        <p class="msg" id="cv-msg" data-msg role="status"></p>
+        <div class="examples"><span class="hint">Try:</span>
+          {['tomato', 'hsl(210 80% 40% / 0.6)', 'oklch(0.7 0.3 150)', 'color(display-p3 1 0.25 0.1)'].map((x) => <button type="button" class="chip" data-example={x}>{x}</button>)}
+        </div>
+      </div>
+      <div class="conv-out">
+        <table class="fmt">
+          <caption class="sr-only">The colour in every format</caption>
+          <thead class="sr-only"><tr><th scope="col">Format</th><th scope="col">Value</th><th scope="col">Copy</th></tr></thead>
+          <tbody id="cv-rows"></tbody>
+        </table>
+        <p class="hint" id="cv-near"></p>
+      </div>
+    </div>
+  )}
+
+  {ui === 'contrast' && (
+    <div class="ct">
+      <div class="ct-in">
+        <div class="field">
+          <label for="ct-fg">Text colour</label>
+          <div class="color-in"><input id="ct-fg" type="text" class="mono" value="#777777" spellcheck="false" autocomplete="off" /><input id="ct-fg-pick" type="color" value="#777777" aria-label="Text colour picker" /></div>
+        </div>
+        <div class="field">
+          <label for="ct-bg">Background colour</label>
+          <div class="color-in"><input id="ct-bg" type="text" class="mono" value="#ffffff" spellcheck="false" autocomplete="off" /><input id="ct-bg-pick" type="color" value="#ffffff" aria-label="Background colour picker" /></div>
+        </div>
+        <button type="button" class="btn sm" id="ct-swap">Swap colours</button>
+        <p class="msg" data-msg role="status"></p>
+        <div class="fix">
+          <div class="field">
+            <label for="ct-target">Make it pass</label>
+            <select id="ct-target">
+              <option value="4.5">AA normal text (4.5:1)</option>
+              <option value="7">AAA normal text (7:1)</option>
+              <option value="3">AA large text and UI (3:1)</option>
+              <option value="4.5L">AAA large text (4.5:1)</option>
+            </select>
+          </div>
+          <div class="row">
+            <button type="button" class="btn primary sm" data-fix="text">Fix text colour</button>
+            <button type="button" class="btn sm" data-fix="bg">Fix background</button>
+          </div>
+          <p class="msg" data-fix-msg role="status"></p>
+        </div>
+      </div>
+      <div class="ct-out">
+        <div class="sample" id="ct-sample">
+          <p class="sample-large">Large text, 24px</p>
+          <p class="sample-normal">Normal text at 16px. The quick brown fox jumps over the lazy dog, and the details stay readable.</p>
+          <p class="sample-ui"><span class="sample-btn">Button</span><span class="sample-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sample-small">UI parts: borders, icons</span></p>
+        </div>
+        <div class="score">
+          <div><span class="lab">WCAG 2.2 contrast ratio</span><strong class="ratio" id="ct-ratio" aria-live="polite">-</strong></div>
+          <div><span class="lab">APCA (draft, informative)</span><strong class="apca" id="ct-apca">-</strong></div>
+        </div>
+        <table class="results">
+          <caption class="sr-only">WCAG 2.2 results</caption>
+          <thead><tr><th scope="col">Use</th><th scope="col">AA</th><th scope="col">AAA</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Normal text</th><td data-r="normalAA"></td><td data-r="normalAAA"></td></tr>
+            <tr><th scope="row">Large text <small>24px, or 18.66px bold</small></th><td data-r="largeAA"></td><td data-r="largeAAA"></td></tr>
+            <tr><th scope="row">UI components and graphics</th><td data-r="ui"></td><td><span class="na">Not defined</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )}
+
+  {ui === 'palette' && (
+    <div class="pal">
+      <div class="row bar">
+        <div class="field">
+          <label for="pl-base">Base colour</label>
+          <div class="color-in"><input id="pl-base" type="text" class="mono" value="#ff6b35" spellcheck="false" autocomplete="off" /><input id="pl-pick" type="color" value="#ff6b35" aria-label="Base colour picker" /></div>
+        </div>
+        <div class="field">
+          <label for="pl-mode">Harmony</label>
+          <select id="pl-mode">
+            <option value="complementary">Complementary</option>
+            <option value="analogous">Analogous</option>
+            <option value="triadic">Triadic</option>
+            <option value="split-complementary">Split-complementary</option>
+            <option value="tetradic">Tetradic</option>
+            <option value="monochrome">Monochrome</option>
+          </select>
+        </div>
+        <button type="button" class="btn primary sm" id="pl-shuffle" aria-describedby="pl-space">Shuffle</button>
+        <button type="button" class="btn sm" id="pl-link">Copy link</button>
+        <p class="hint" id="pl-space">Press the space bar to shuffle. Locked colours stay.</p>
+      </div>
+      <p class="msg" data-msg role="status"></p>
+      <ol class="swatches" id="pl-swatches" aria-label="Palette"></ol>
+      <details class="export" open>
+        <summary>Export the palette</summary>
+        <div class="export-body">
+          <div class="row">
+            <div class="field"><label for="pl-kind">Format</label><select id="pl-kind">{EXPORT_KINDS.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+            <div class="field"><label for="pl-as">Values</label><select id="pl-as"><option value="hex">HEX</option><option value="oklch">OKLCH</option></select></div>
+            <div class="field"><label for="pl-prefix">Name</label><input id="pl-prefix" type="text" value="palette" spellcheck="false" autocomplete="off" /></div>
+          </div>
+          <div class="field"><label for="pl-out">Code</label><textarea id="pl-out" class="mono" readonly spellcheck="false"></textarea></div>
+          <div class="row">
+            <button type="button" class="btn sm" data-copy="#pl-out">Copy code</button>
+            <button type="button" class="btn sm" id="pl-png">Download PNG</button>
+            <button type="button" class="btn sm" id="pl-svg">Download SVG</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  )}
+
+  {ui === 'shades' && (
+    <div class="shd">
+      <div class="row bar">
+        <div class="field">
+          <label for="sh-in">Colour</label>
+          <div class="color-in"><input id="sh-in" type="text" class="mono" value="#3b82f6" spellcheck="false" autocomplete="off" /><input id="sh-pick" type="color" value="#3b82f6" aria-label="Colour picker" /></div>
+        </div>
+        <div class="field"><label for="sh-name">Name</label><input id="sh-name" type="text" value="brand" spellcheck="false" autocomplete="off" /></div>
+        <label class="check"><input type="checkbox" id="sh-keep" checked /> Keep my colour</label>
+      </div>
+      <p class="msg" data-msg role="status"></p>
+      <ol class="scale" id="sh-scale" aria-label="Shades from 50 to 950. Select a shade to copy it."></ol>
+      <div class="shd-lower">
+        <div class="table-wrap">
+          <table class="shade-table">
+            <caption class="sr-only">Each shade with its contrast on white and on black</caption>
+            <thead><tr><th scope="col">Step</th><th scope="col">HEX</th><th scope="col">OKLCH</th><th scope="col">On white</th><th scope="col">On black</th></tr></thead>
+            <tbody id="sh-rows"></tbody>
+          </table>
+        </div>
+        <div class="export-body">
+          <div class="row">
+            <div class="field"><label for="sh-kind">Export as</label><select id="sh-kind">{EXPORT_KINDS.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+            <div class="field"><label for="sh-as">Values</label><select id="sh-as"><option value="hex">HEX</option><option value="oklch">OKLCH</option></select></div>
+          </div>
+          <div class="field"><label for="sh-out">Code</label><textarea id="sh-out" class="mono" readonly spellcheck="false"></textarea></div>
+          <div class="row"><button type="button" class="btn sm" data-copy="#sh-out">Copy code</button><button type="button" class="btn sm" id="sh-dl">Download</button></div>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {ui === 'image' && (
+    <div class="img">
+      <div class="row bar">
+        <label class="btn primary sm" for="im-file">Open image</label><input id="im-file" class="sr-only" type="file" accept="image/*" />
+        <button type="button" class="btn sm" id="im-sample">Try a sample image</button>
+        <div class="field inline"><label for="im-k">Colours</label><select id="im-k"><option>5</option><option selected>6</option><option>7</option><option>8</option></select></div>
+        <button type="button" class="btn sm" id="im-extract" disabled>Extract palette</button>
+        <p class="hint">Or drop or paste an image. It is never uploaded.</p>
+      </div>
+      <p class="msg" data-msg role="status"></p>
+      <div class="img-main">
+        <div class="stage" id="im-stage">
+          <div class="drop" id="im-drop">
+            <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><path d="m3.5 16 4.5-4.5 4 4 2.5-2.5 6 6" /><circle cx="15.5" cy="9" r="1.6" /></svg>
+            <p><strong>Drop an image here</strong> or use Open image.</p>
+            <p class="hint">JPEG, PNG, WebP, GIF, AVIF, SVG. It stays on your device.</p>
+          </div>
+          <div class="canvas-wrap" hidden>
+            <canvas id="im-canvas" tabindex="0" aria-label="Your image. Move with the arrow keys (Shift for bigger steps) and press Enter to pick the colour under the crosshair." aria-describedby="im-hover"></canvas>
+            <span class="cross" aria-hidden="true" hidden></span>
+          </div>
+        </div>
+        <aside class="img-side" aria-label="Picked colours">
+          <div class="loupe-box">
+            <canvas id="im-loupe" width="154" height="154" aria-hidden="true"></canvas>
+            <p class="mono" id="im-hover" aria-live="off">Move over the image</p>
+          </div>
+          <h2 class="side-title">Picked</h2>
+          <ul class="picked" id="im-picked"><li class="hint empty">Click the image to pick a colour.</li></ul>
+          <div id="im-pal-box" hidden>
+            <h2 class="side-title">Palette from the image</h2>
+            <ul class="picked" id="im-palette"></ul>
+            <div class="row"><a class="btn sm" id="im-open-pal" href="/palette-generator/">Open in palette generator</a><button type="button" class="btn sm" id="im-copy-css">Copy as CSS</button></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  )}
+
+  <p class="sr-only" data-announce aria-live="polite"></p>
+</section>
+
+<script>
+  import '../scripts/app.js';
+</script>

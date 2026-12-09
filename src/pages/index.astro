@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { TOOLS, SITE } from '../data/site.js';
+
+const title = 'Free Color Tools: Converter, Contrast Checker, Palettes | Colour Tools';
+const description = 'Free colour tools that run in your browser: colour converter, WCAG contrast checker, palette and shade generators, and an image colour picker. Nothing is uploaded.';
+const faq = [
+  { q: 'Is anything uploaded?', a: 'No. Every tool runs in your browser tab. Colours, palettes and images stay on your device, and the site\'s security policy stops the page from connecting to any other website.' },
+  { q: 'Is it free?', a: 'Yes. No sign-up, no ads and no limits. It is open source under the MIT licence.' },
+  { q: 'Why OKLCH?', a: 'OKLCH is a colour space where equal changes in lightness look equal to the eye, and where hue can change without colours looking lighter or darker. The palette, shade and contrast tools work in OKLCH so their results look even. Every tool still gives you HEX and RGB.' },
+  { q: 'Does it work offline?', a: 'Yes. Once a page has loaded, its tool keeps working without an internet connection.' },
+];
+const ld = [
+  { '@type': 'WebSite', '@id': `${SITE.origin}/#site`, name: SITE.name, url: `${SITE.origin}/`, description, publisher: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl } },
+  { '@type': 'ItemList', name: 'Colour tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE.origin}/${t.slug}/` })) },
+  { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base title={title} description={description} jsonLd={ld}>
+  <div class="wrap">
+    <header class="page-head hub-head">
+      <h1>Free colour tools that run in your browser</h1>
+      <p class="lede">Convert colours between every CSS format, check contrast against WCAG 2.2, build palettes and Tailwind-style shade scales, and pick colours from an image. Everything happens on your device.</p>
+      <ul class="trust">
+        <li>No upload</li><li>No sign-up</li><li>Open source</li><li>Works offline once loaded</li>
+      </ul>
+    </header>
+    <ul class="grid-tools hub-tools">
+      {TOOLS.map((t) => <li><a href={`/${t.slug}/`}><span class="ico"><Icon name={t.icon} /></span><b>{t.name}</b><small>{t.short}</small></a></li>)}
+    </ul>
+  </div>
+  <section class="section">
+    <div class="narrow">
+      <h2>Questions</h2>
+      <div class="faq">{faq.map((f) => <details name="faq"><summary>{f.q}</summary><div><p>{f.a}</p></div></details>)}</div>
+    </div>
+  </section>
+</Base>

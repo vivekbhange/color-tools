@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+---
+<Base title={`Privacy | ${SITE.name}`} description="How Colour Tools handles your colours and images: everything is worked out in your browser, and nothing is uploaded or stored on a server.">
+  <div class="narrow">
+    <header class="page-head"><h1>Privacy</h1><p class="lede">Short version: everything stays on your device. There is no upload, no account and no tracking.</p></header>
+    <div class="prose">
+      <h2>Colours and palettes</h2>
+      <p>Every tool runs inside your browser tab. The colours you type, the palettes you build and the shade scales you make are worked out on your device and are not sent to this site or anyone else.</p>
+      <h2>Share links</h2>
+      <p>The palette generator, shade generator and contrast checker keep their colours in the page address after the <code>#</code> sign, so you can bookmark or share them. Browsers never send that part of an address to a server, so the colours still do not reach this site. Anyone you give the link to can see the colours in it.</p>
+      <h2>Images</h2>
+      <p>When you open, drop or paste an image into the image colour picker, your browser reads the file and draws it on a canvas in the page. It is never uploaded. Closing or reloading the tab discards it.</p>
+      <h2>What the page may load</h2>
+      <p>Code, fonts and styles all come from this site. The site's security policy blocks the page from connecting to any other website, so nothing you enter could be sent elsewhere even by mistake.</p>
+      <h2>Cookies and tracking</h2>
+      <p>No accounts, no cookies, no advertising and no analytics. If you choose a light or dark theme, that choice is kept in this browser's local storage. The site is hosted on Cloudflare, which keeps standard server logs (such as IP addresses and pages requested) to run and protect the service.</p>
+      <h2>Contact</h2>
+      <p>Made by <a href={SITE.authorUrl} rel="author">{SITE.author}</a>. Questions or problems: open an issue on <a href={`${SITE.repo}/issues`} rel="noopener">GitHub</a>.</p>
+    </div>
+  </div>
+</Base>

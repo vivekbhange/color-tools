@@ -1,0 +1,23 @@
+{
+  "name": "color-tools",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free, open-source colour tools that run in your browser: colour converter (HEX, RGB, HSL, HWB, LAB, LCH, OKLab, OKLCH), WCAG and APCA contrast checker, palette generator, Tailwind-style shade generator and an image colour picker with palette extraction. Nothing is uploaded.",
+  "author": "Vivek Bhange (https://vivekbhange.tech)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev --port 4370",
+    "build": "astro build",
+    "preview": "astro preview --port 4370",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "astro": "7.4.7",
+    "culori": "4.0.2"
+  }
+}
